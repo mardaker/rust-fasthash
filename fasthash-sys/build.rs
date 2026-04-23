@@ -71,26 +71,28 @@ fn main() {
         .file("src/t1ha/src/t1ha1.c")
         .file("src/t1ha/src/t1ha2.c");
 
-    if cfg!(feature = "sse42") {
+    let is_x86 = cfg!(any(target_arch = "x86", target_arch = "x86_64"));
+
+    if cfg!(feature = "sse42") && is_x86 {
         gcc_config
             .flag("-msse4.2")
             .file("src/smhasher/metrohash64crc.cpp")
             .file("src/smhasher/metrohash128crc.cpp");
     }
 
-    if cfg!(feature = "aes") {
+    if cfg!(feature = "aes") && is_x86 {
         gcc_config
             .define("T1HA0_AESNI_AVAILABLE", Some("1"))
             .flag("-maes")
             .file("src/t1ha/src/t1ha0_ia32aes_noavx.c");
 
-        if cfg!(feature = "avx") {
+        if cfg!(feature = "avx") && is_x86 {
             gcc_config
                 .flag("-mavx")
                 .file("src/t1ha/src/t1ha0_ia32aes_avx.c");
         }
 
-        if cfg!(feature = "avx2") {
+        if cfg!(feature = "avx2") && is_x86 {
             gcc_config
                 .flag("-mavx2")
                 .file("src/t1ha/src/t1ha0_ia32aes_avx2.c");
